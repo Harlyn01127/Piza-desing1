@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BePizza – The Tastiest Pizza on the Planet</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #c0392b;
+    --ember: #e74c3c;
+    --gold: #f39c12;
+    --cream: #fdf6e3;
+    --dark: #1a0a05;
+    --char: #2c1810;
+    --smoke: rgba(255,255,255,0.06);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: url("d2_background_image.png") center/cover no-repeat fixed;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Background overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top, rgba(255,255,255,0.03), transparent 35%), rgba(0,0,0,0.12);
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.35;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 60px;
+    background: linear-gradient(to bottom, rgba(26,10,5,0.95), transparent);
+    backdrop-filter: blur(8px);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 900;
+    letter-spacing: -1px;
+  }
+  .logo span { color: var(--ember); font-style: italic; }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    color: var(--cream); text-decoration: none;
+    font-size: 13px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+    position: relative; padding-bottom: 4px;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--ember);
+    transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .nav-links a:hover { color: var(--ember); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-btn {
+    background: var(--ember); color: white;
+    padding: 10px 28px; border: none; border-radius: 2px;
+    font-size: 12px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .nav-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gold);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .nav-btn:hover::before { transform: scaleX(1); }
+  .nav-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(231,76,60,0.4); }
+  .nav-btn span { position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 0 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Ember particles */
+  .particles {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .particle {
+    position: absolute;
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: float-up linear infinite;
+    opacity: 0;
+  }
+  @keyframes float-up {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-20vh) scale(1) rotate(360deg); opacity: 0; }
+  }
+
+  /* Radial glow */
+  .hero-glow {
+    position: absolute; right: -100px; top: 50%; transform: translateY(-50%);
+    width: 700px; height: 700px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(192,57,43,0.25) 0%, rgba(231,76,60,0.1) 40%, transparent 70%);
+    animation: pulse-glow 4s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%, 100% { transform: translateY(-50%) scale(1); opacity: 0.8; }
+    50% { transform: translateY(-50%) scale(1.1); opacity: 1; }
+  }
+
+  .hero-content { position: relative; z-index: 2; padding-top: 80px; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--smoke); border: 1px solid rgba(231,76,60,0.3);
+    padding: 8px 18px; border-radius: 2px;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold);
+    margin-bottom: 32px;
+    animation: slide-in 0.8s ease forwards;
+    opacity: 0; transform: translateY(20px);
+  }
+  .hero-tag::before { content: '●'; color: var(--ember); animation: blink 2s infinite; }
+  @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0; } }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 6vw, 88px);
+    line-height: 1.0;
+    font-weight: 900;
+    margin-bottom: 28px;
+    animation: slide-in 0.8s 0.2s ease forwards;
+    opacity: 0; transform: translateY(30px);
+  }
+  h1 em {
+    font-style: italic; color: var(--ember);
+    display: block;
+  }
+
+  .hero-desc {
+    font-size: 16px; line-height: 1.8; color: rgba(253,246,227,0.65);
+    max-width: 440px; margin-bottom: 48px;
+    animation: slide-in 0.8s 0.4s ease forwards;
+    opacity: 0; transform: translateY(20px);
+  }
+
+  @keyframes slide-in {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-actions {
+    display: flex; gap: 20px; align-items: center;
+    animation: slide-in 0.8s 0.6s ease forwards;
+    opacity: 0; transform: translateY(20px);
+  }
+
+  .btn-primary {
+    background: var(--ember); color: white;
+    padding: 16px 40px; border: none; border-radius: 2px;
+    font-size: 13px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; position: relative; overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.4s;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute;
+    width: 120%; height: 100%; top: 0; left: -110%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+  }
+  .btn-primary:hover::after { left: 110%; }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 20px 60px rgba(192,57,43,0.5); }
+
+  .btn-ghost {
+    color: var(--cream); font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+    display: flex; align-items: center; gap: 12px; cursor: pointer;
+    transition: gap 0.3s, color 0.3s;
+  }
+  .btn-ghost:hover { color: var(--gold); gap: 20px; }
+  .btn-ghost .arrow {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .btn-ghost:hover .arrow { background: var(--gold); border-color: var(--gold); color: var(--dark); transform: rotate(45deg); }
+
+  /* Stats */
+  .hero-stats {
+    display: flex; gap: 48px; margin-top: 64px;
+    animation: slide-in 0.8s 0.8s ease forwards;
+    opacity: 0; transform: translateY(20px);
+  }
+  .stat-item { }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px; font-weight: 900; color: var(--ember);
+    line-height: 1;
+  }
+  .stat-label { font-size: 11px; letter-spacing: 2px; color: rgba(253,246,227,0.5); text-transform: uppercase; margin-top: 4px; }
+
+  /* Pizza image side */
+  .hero-visual {
+    position: relative; z-index: 2;
+    display: flex; justify-content: center; align-items: center;
+    padding-top: 80px;
+  }
+  .pizza-plate {
+    width: 520px; height: 520px; position: relative;
+    animation: spin-slow 30s linear infinite;
+  }
+  @keyframes spin-slow { to { transform: rotate(360deg); } }
+  .pizza-plate:hover { animation-play-state: paused; }
+
+  .pizza-ring {
+    position: absolute; inset: -20px;
+    border-radius: 50%;
+    background-size: contain;
+    animation: spin-slow 20s linear infinite reverse;
+  }
+  .pizza-ring::before {
+    display: none;
+  }
+
+  .pizza-img-wrap {
+    width: 100%; height: 100%; border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 0 80px rgba(192,57,43,0.4), 0 0 160px rgba(192,57,43,0.15), inset 0 0 40px rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.5s;
+  }
+  .pizza-img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .pizza-img-wrap:hover {
+    box-shadow: 0 0 120px rgba(192,57,43,0.6), 0 0 200px rgba(231,76,60,0.2);
+  }
+
+  /* Floating badges */
+  .badge {
+    position: absolute;
+    background: var(--char);
+    border: 1px solid rgba(231,76,60,0.3);
+    padding: 14px 20px;
+    border-radius: 4px;
+    backdrop-filter: blur(10px);
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .badge-1 { top: 80px; right: 20px; animation-delay: 0s; }
+  .badge-2 { bottom: 100px; left: 0; animation-delay: 1.5s; }
+  .badge-3 { top: 200px; left: -30px; animation-delay: 0.8s; }
+
+  .badge-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(253,246,227,0.5); }
+  .badge-value { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--ember); }
+
+  /* MENU SECTION */
+  .section-menu {
+    padding: 80px 40px;
+    background: var(--char);
+    position: relative;
+  }
+  .section-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 64px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px; font-weight: 900; line-height: 1.1;
+  }
+  .section-title span { color: var(--ember); font-style: italic; display: block; }
+  .section-sub { font-size: 13px; color: rgba(253,246,227,0.5); letter-spacing: 2px; text-transform: uppercase; }
+
+  .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  .menu-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    min-height: 380px;
+    cursor: default;
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .menu-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.05), rgba(0,0,0,0.65));
+    opacity: 0;
+    z-index: 1;
+    transition: opacity 0.4s;
+  }
+  .menu-card:hover { transform: translateY(-4px); }
+
+  .card-accent {
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--ember);
+    transition: height 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    z-index: 3;
+  }
+  .menu-card:hover .card-accent { height: 100%; }
+
+  .card-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    filter: brightness(0.85) saturate(1.1);
+    transition: transform 0.4s ease;
+  }
+  .menu-card:hover .card-video { transform: scale(1.03); }
+
+  .card-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+    padding: 20px;
+  }
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; font-weight: 700;
+    margin-bottom: 12px;
+    color: #fff;
+  }
+  .card-desc { font-size: 14px; color: rgba(255,255,255,0.85); line-height: 1.6; margin-bottom: 24px; }
+
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .card-desc { font-size: 14px; color: rgba(253,246,227,0.55); line-height: 1.6; margin-bottom: 24px; }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; }
+  .card-price { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900; color: var(--ember); }
+  .card-add {
+    width: 40px; height: 40px;
+    border: 1px solid rgba(253,246,227,0.2);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: var(--cream);
+    transition: background 0.3s, border-color 0.3s, transform 0.3s;
+  }
+  .menu-card:hover .card-add {
+    background: var(--ember); border-color: var(--ember); transform: rotate(90deg);
+  }
+
+  /* FOOTER BAR */
+  .footer-bar {
+    background: var(--dark); padding: 40px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid rgba(253,246,227,0.06);
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900;
+  }
+  .footer-logo span { color: var(--ember); font-style: italic; }
+  .footer-links { display: flex; gap: 32px; }
+  .footer-links a { color: rgba(253,246,227,0.4); text-decoration: none; font-size: 12px; letter-spacing: 1px; transition: color 0.3s; }
+  .footer-links a:hover { color: var(--ember); }
+  .footer-copy { font-size: 11px; color: rgba(253,246,227,0.25); letter-spacing: 1px; }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    animation: slide-in 1s 1.2s ease forwards; opacity: 0;
+  }
+  .scroll-hint span { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(253,246,227,0.3); }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, rgba(253,246,227,0.3), transparent);
+    animation: grow-line 2s ease-in-out infinite;
+  }
+  @keyframes grow-line {
+    0% { height: 0; opacity: 1; }
+    50% { height: 60px; }
+    100% { height: 60px; opacity: 0; }
+  }
+
+  /* Highlight ribbon */
+  .ribbon {
+    background: var(--ember);
+    padding: 16px 60px;
+    display: flex; gap: 80px; overflow: hidden;
+    position: relative;
+  }
+  .ribbon-inner {
+    display: flex; gap: 80px; white-space: nowrap;
+    animation: marquee 20s linear infinite;
+  }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  .ribbon-item {
+    font-size: 12px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .ribbon-item::before { content: '✦'; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><span>Be</span>Pizza</div>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#">Restaurant</a></li>
+    <li><a href="#">Menu</a></li>
+    <li><a href="#">Locations</a></li>
+  </ul>
+  <button class="nav-btn"><span>Order Now</span></button>
+</nav>
+
+<section class="hero">
+  <div class="particles" id="particles"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Since 1998 · Award Winning</div>
+    <h1>The Tastiest<em>Pizza on the Planet</em></h1>
+    <p class="hero-desc">Wood-fired perfection in every slice. Fresh ingredients, ancient recipes, and a passion for the craft that goes beyond the ordinary.</p>
+    <div class="hero-actions">
+      <button class="btn-primary">Explore Menu</button>
+      <a class="btn-ghost" href="#">
+        Watch Story
+        <span class="arrow">→</span>
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">48+</div>
+        <div class="stat-label">Signature Pizzas</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">12k</div>
+        <div class="stat-label">Happy Customers</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">4.9★</div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="badge badge-1">
+      <div class="badge-label">Today's Special</div>
+      <div class="badge-value">30% OFF</div>
+    </div>
+    <div class="badge badge-2">
+      <div class="badge-label">Delivery Time</div>
+      <div class="badge-value">25 min</div>
+    </div>
+    <div class="badge badge-3">
+      <div class="badge-label">Fresh Daily</div>
+      <div class="badge-value">🔥 Hot</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="ribbon">
+  <div class="ribbon-inner">
+    <span class="ribbon-item">Free Delivery Over $30</span>
+    <span class="ribbon-item">Wood-Fired Oven</span>
+    <span class="ribbon-item">Fresh Daily Ingredients</span>
+    <span class="ribbon-item">30 Min Guarantee</span>
+    <span class="ribbon-item">Free Delivery Over $30</span>
+    <span class="ribbon-item">Wood-Fired Oven</span>
+    <span class="ribbon-item">Fresh Daily Ingredients</span>
+    <span class="ribbon-item">30 Min Guarantee</span>
+  </div>
+</div>
+
+<section class="section-menu">
+  <div class="section-header">
+    <h2 class="section-title">Our<span>Signatures</span></h2>
+    <span class="section-sub">Handcrafted with love</span>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-card">
+      <div class="card-accent"></div>
+      <video class="card-video" autoplay muted loop playsinline src="video1.mp4"></video>
+      <div class="card-content">
+        <h3 class="card-name">Inferno Diavola</h3>
+        <p class="card-desc">San Marzano tomatoes, spicy salami, nduja, roasted peppers, chilli flakes & fresh basil.</p>
+        <div class="card-footer">
+        <span class="card-price">$18</span>
+        <div class="card-add">+</div>
+      </div>
+      </div>
+    </div>
+    <div class="menu-card">
+      <div class="card-accent"></div>
+      <video class="card-video" autoplay muted loop playsinline src="video2.mp4"></video>
+      <div class="card-content">
+        <h3 class="card-name">Quattro Formaggi</h3>
+        <p class="card-desc">Mozzarella di bufala, gorgonzola, aged parmigiano, smoked scamorza & truffle oil.</p>
+        <div class="card-footer">
+        <span class="card-price">$22</span>
+        <div class="card-add">+</div>
+      </div>
+      </div>
+    </div>
+    <div class="menu-card">
+      <div class="card-accent"></div>
+      <video class="card-video" autoplay muted loop playsinline src="video3.mp4"></video>
+      <div class="card-content">
+        <h3 class="card-name">Funghi Nero</h3>
+        <p class="card-desc">Black garlic cream base, wild mushrooms, caramelized onion, thyme, aged balsamic.</p>
+        <div class="card-footer">
+        <span class="card-price">$20</span>
+        <div class="card-add">+</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="footer-bar">
+  <div class="footer-logo"><span>Be</span>Pizza</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Careers</a>
+    <a href="#">Contact</a>
+  </div>
+  <span class="footer-copy">© 2026 BePizza. All rights reserved.</span>
+</div>
+
+<script>
+  // Particles
+  const pContainer = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      width: ${Math.random() * 4 + 1}px;
+      height: ${Math.random() * 4 + 1}px;
+      animation-duration: ${Math.random() * 8 + 6}s;
+      animation-delay: ${Math.random() * 8}s;
+      background: ${Math.random() > 0.5 ? '#e74c3c' : '#f39c12'};
+    `;
+    pContainer.appendChild(p);
+  }
+
+  // Intersection observer for card animations
+  const cards = document.querySelectorAll('.menu-card');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        entry.target.style.animationDelay = `${i * 0.15}s`;
+        entry.target.style.animation = 'slide-in 0.6s ease forwards';
+        entry.target.style.opacity = '0';
+        entry.target.style.transform = 'translateY(40px)';
+        setTimeout(() => {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+          entry.target.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        }, i * 150);
+      }
+    });
+  }, { threshold: 0.2 });
+  cards.forEach(c => observer.observe(c));
+</script>
+</body>
+</html>
